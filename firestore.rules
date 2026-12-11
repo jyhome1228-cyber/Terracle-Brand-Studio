@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function admin() { return request.auth != null && request.auth.token.terracleAdmin == true; }
+  function validEmployee(d) {
+   return d.keys().hasOnly(['n','en','role','team','phone','email','personal'])
+    && d.keys().hasAll(['n','en','role','team','phone','email','personal'])
+    && d.n is string && d.n.size() > 0 && d.n.size() <= 100
+    && d.en is string && d.en.size() <= 150
+    && d.role is string && d.role.size() <= 150
+    && d.team is string && d.team.size() <= 150
+    && d.phone is string && d.phone.size() <= 40
+    && d.email is string && d.email.size() <= 150
+    && (d.email == '' || d.email.matches('^[a-z0-9_+.-]+@terracle[.]im$'))
+    && d.personal is string && d.personal.size() <= 150;
+  }
+  match /employees/{id} {
+   allow read, delete: if admin();
+   allow create, update: if admin() && validEmployee(request.resource.data);
+  }
+  match /{document=**} { allow read, write: if false; }
+ }
+}
