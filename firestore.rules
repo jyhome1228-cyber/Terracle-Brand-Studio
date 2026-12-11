@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
  match /databases/{database}/documents {
-  function admin() { return request.auth != null && request.auth.token.terracleAdmin == true; }
+  function admin() { return request.auth != null && request.auth.uid == '0dNXZpjKTsPAqjTt9UQ2xqJ8EPe2'; }
   function validEmployee(d) {
    return d.keys().hasOnly(['n','en','role','team','phone','email','personal'])
     && d.keys().hasAll(['n','en','role','team','phone','email','personal'])
