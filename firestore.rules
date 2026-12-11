@@ -18,6 +18,23 @@ service cloud.firestore {
    allow read, delete: if admin();
    allow create, update: if admin() && validEmployee(request.resource.data);
   }
+  // Explicitly approved business cards only. Name lookup is public, not identity authentication.
+  match /publicCards/{id} {
+   allow get: if true;
+   allow list: if admin();
+   allow delete: if admin();
+   allow create, update: if admin()
+    && request.resource.data.keys().hasOnly(['n','en','role','team','phone','email'])
+    && request.resource.data.keys().hasAll(['n','en','role','team','phone','email'])
+    && request.resource.data.n is string && request.resource.data.n.size() > 0 && request.resource.data.n.size() <= 100
+    && request.resource.data.en is string && request.resource.data.en.size() <= 150
+    && request.resource.data.role is string && request.resource.data.role.size() <= 150
+    && request.resource.data.team is string && request.resource.data.team.size() <= 150
+    && request.resource.data.phone is string && request.resource.data.phone.size() <= 40
+    && request.resource.data.email is string && request.resource.data.email.matches('^[a-z0-9_+.-]+@terracle[.]im { allow read, write: if false; }
+ }
+});
+  }
   match /{document=**} { allow read, write: if false; }
  }
 }
