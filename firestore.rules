@@ -37,6 +37,25 @@ service cloud.firestore {
     && request.resource.data.ids is list
     && request.resource.data.ids.size() <= 100;
   }
+  // Public requests may be created only for a published card. Request lists are administrator-only.
+  match /printRequests/{id} {
+   allow read: if admin();
+   allow create: if request.resource.data.keys().hasOnly(['cardId','name','quantity','destination','note','status','createdAt'])
+    && request.resource.data.keys().hasAll(['cardId','name','quantity','destination','note','status','createdAt'])
+    && request.resource.data.cardId is string
+    && request.resource.data.cardId.size() > 0 && request.resource.data.cardId.size() <= 500
+    && exists(/databases/$(database)/documents/publicCards/$(request.resource.data.cardId))
+    && request.resource.data.name == get(/databases/$(database)/documents/publicCards/$(request.resource.data.cardId)).data.n
+    && request.resource.data.quantity is int && request.resource.data.quantity >= 1 && request.resource.data.quantity <= 5000
+    && request.resource.data.destination in ['incheon','dangjin']
+    && request.resource.data.note is string && request.resource.data.note.size() <= 500
+    && request.resource.data.status == 'requested'
+    && request.resource.data.createdAt == request.time;
+   allow update: if admin()
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+    && request.resource.data.status in ['requested','reviewing','printing','shipped','completed','cancelled'];
+   allow delete: if admin();
+  }
   match /{document=**} { allow read, write: if false; }
  }
 }
