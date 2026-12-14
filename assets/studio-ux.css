@@ -1,0 +1,26 @@
+html.studio-menu-open {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.mobile-menu {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobile-menu-backdrop {
+  touch-action: none;
+}
+
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #718889;
+  outline-offset: 3px;
+}
+
+@media (max-width: 800px) {
+  #mobileMenuClose {
+    min-height: 44px;
+    min-width: 56px;
+  }
+}

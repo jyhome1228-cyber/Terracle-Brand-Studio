@@ -1,0 +1,4 @@
+# Search exclusion is declared in each HTML document with a static noindex tag.
+# Crawlers must be able to read that tag to remove previously discovered URLs.
+User-agent: *
+Disallow:
