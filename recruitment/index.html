@@ -87,7 +87,7 @@ function formattedDetails(value,sub,compact){
    return '<div style="margin:'+spacing+'px 0 '+(b.type==='label'?6:8)+'px;word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:pretty">'+richLines(b.text)+'</div>';
  }).join('');
 }
-function makeHtml(preview=false){
+function makeHtml(preview=false,printing=false){
  const {accent,bg}=normalizeColors(state),dark=bg==='#000000',fg=dark?'#f1f2f3':'#111111',sub=dark?'#c4c4c4':'#333333';
  const compact=state.layout==='stack'||(preview&&$('preview').classList.contains('mobile'));
  const background=dark?getAsset('background',preview):'',hero=getAsset('hero',preview);
@@ -109,17 +109,17 @@ function makeHtml(preview=false){
  const logo=themedImage('logo','width:'+(compact?125:173)+'px;margin-left:auto;','Terracle')||'<div style="text-align:right;color:'+fg+';font-weight:bold;font-size:21px">Terracle</div>';
  const companyLogo=themedImage('companyLogo','width:150px;margin:0 0 24px;','Terracle')||title('Terracle');
  const role=image('symbol',preview,'width:90px;margin:0 0 26px;','')+'<div style="font-size:'+(compact?26:25)+'px;line-height:1.08;letter-spacing:-1px;font-weight:bold;color:'+fg+';word-break:keep-all;overflow-wrap:anywhere">'+lines(state.role)+'</div>'+(state.roleSub?'<div style="margin-top:18px">'+copy(state.roleSub,compact?14:13)+'</div>':'');
- const sections=state.sections.filter(s=>s.title&&(preview||s.body.trim())).map(s=>(['이런 분과 함께하고 싶습니다','채용절차'].includes(s.title)?divider():'')+'<div style="margin:0 0 '+(compact?32:36)+'px;">'+title(s.title)+detailCopy(s.body||(preview?'내용을 입력하세요.':''))+'</div>').join('');
+ const sections=state.sections.filter(s=>s.title&&((preview&&!printing)||s.body.trim())).map(s=>(['이런 분과 함께하고 싶습니다','채용절차'].includes(s.title)?divider():'')+'<div style="margin:0 0 '+(compact?32:36)+'px;">'+title(s.title)+detailCopy(s.body||(preview&&!printing?'내용을 입력하세요.':''))+'</div>').join('');
  const headline='<div style="font-size:'+(compact?68:64)+'px;line-height:1.06;letter-spacing:-2px;color:'+fg+';font-weight:400;word-break:keep-all;overflow-wrap:anywhere">'+String(state.headline||'').split(/\r?\n/).map((x,i)=>'<span style="color:'+(i?sub:fg)+'">'+esc(x)+'</span>').join('<br>')+'</div>';
  // A genuine IMG survives editors that remove CSS background-image.
  const heroVisual=image('hero',preview,'width:'+(compact||!dark?'100%':'75%')+';margin:0 0 0 auto;','테라클 채용 비주얼');
  const top=compact?'<div style="padding:34px 7% 0;">'+logo+'<div style="margin-top:34px">'+headline+'</div><div style="margin-top:24px">'+copy(state.subtitle,16)+'</div></div>'+heroVisual:'<div style="padding:100px 8% 0;box-sizing:border-box;"><table role="presentation" style="width:100%;table-layout:fixed;border-collapse:collapse;" cellpadding="0" cellspacing="0"><tbody><tr><td style="width:69%;vertical-align:top">'+headline+'</td><td style="vertical-align:top;padding-top:3px">'+logo+'</td></tr></tbody></table><div style="margin-top:24px">'+copy(state.subtitle,19)+'</div></div>'+heroVisual;
  // Legacy table background is a fallback when an ATS removes CSS background-image.
- const bodyOpen='<table class="recruitment-body" role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;table-layout:fixed;'+bodyStyle+'"'+(background?' background="'+esc(background)+'"':'')+' bgcolor="'+bg+'"><tbody><tr><td style="padding:28px '+(compact?'7%':'8%')+' 80px;vertical-align:top;'+bodyStyle+'"'+(background?' background="'+esc(background)+'"':'')+' bgcolor="'+bg+'">';
+ const bodyOpen=printing?'<div class="recruitment-print-body" style="padding:28px '+(compact?'7%':'8%')+' 80px;'+bodyStyle+'">':'<table class="recruitment-body" role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;border-collapse:collapse;table-layout:fixed;'+bodyStyle+'"'+(background?' background="'+esc(background)+'"':'')+' bgcolor="'+bg+'"><tbody><tr><td style="padding:28px '+(compact?'7%':'8%')+' 80px;vertical-align:top;'+bodyStyle+'"'+(background?' background="'+esc(background)+'"':'')+' bgcolor="'+bg+'">';
  return '<div style="max-width:794px;width:100%;margin:0 auto;background-color:'+bg+';color:'+fg+';font-family:Pretendard,Arial,Malgun Gothic,sans-serif;text-align:left;box-sizing:border-box;">'
-  +top+bodyOpen+(state.company.trim()||preview?companyLogo+'<div style="margin-bottom:38px">'+copy(state.company||(preview?'기업소개를 입력하세요.':'') ,compact?14:13,true)+'</div>'+divider(true):'')
+  +top+bodyOpen+(state.company.trim()||(preview&&!printing)?companyLogo+'<div style="margin-bottom:38px">'+copy(state.company||(preview?'기업소개를 입력하세요.':'') ,compact?14:13,true)+'</div>'+divider(true):'')
  +(compact?role+'<div style="margin:24px 0">'+divider()+'</div>'+sections:'<table role="presentation" style="width:100%;table-layout:fixed;border-collapse:collapse;color:'+fg+'" cellpadding="0" cellspacing="0"><tbody><tr><td style="width:46.5%;vertical-align:top;padding:10px 24px 0 0;">'+role+'</td><td style="vertical-align:top;padding:0;">'+sections+'</td></tr></tbody></table>')
- +'</td></tr></tbody></table></div>';
+ +(printing?'</div>':'</td></tr></tbody></table>')+'</div>';
 }
 function mark(){dirty=true;render()}
 function render(){$('preview').innerHTML=makeHtml(true);$('source').value=makeHtml(false);$('layoutNotice').textContent='HTML 출력: '+(state.layout==='split'?'원본 2열':'모바일 1열')+($('preview').classList.contains('mobile')&&state.layout==='split'?' · 현재 미리보기는 모바일 1열입니다.':'')}
@@ -161,7 +161,28 @@ $('download').onclick=exportJobKoreaTxt;$('downloadTop').onclick=exportJobKoreaT
 function openJobGuide(){$('jobGuide').showModal()}
 ['guideTop','guideBottom'].forEach(id=>$(id).onclick=openJobGuide);['closeJobGuide','guideDone'].forEach(id=>$(id).onclick=()=>$('jobGuide').close());
 $('guideCopy').onclick=()=>{$('jobGuide').close();$('copy').click()};
-$('print').onclick=async()=>{const btn=$('print');btn.disabled=true;try{await Promise.race([Promise.allSettled([document.fonts?.ready,...[...$('preview').querySelectorAll('img')].map(img=>img.decode?.())]),new Promise(resolve=>setTimeout(resolve,4000))]);if(!$('recruitmentApp').hidden)window.print()}finally{btn.disabled=false}};$('showCode').onclick=()=>{$('source').hidden=!$('source').hidden;$('showCode').textContent=$('source').hidden?'소스 보기':'소스 닫기';if(!$('source').hidden)$('source').value=makeHtml()};
+function makePrintDocument(){
+ const title=esc(state.name||'테라클 채용공고');
+ return '<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css"><style>@page{size:A4;margin:10mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}html,body{margin:0;padding:0;background:#fff}body{font-family:Pretendard,Arial,Malgun Gothic,sans-serif}img{max-width:100%;break-inside:avoid;page-break-inside:avoid}@media screen{body{padding:20px 0;background:#e6e9e9}}@media print{body{padding:0!important;margin:0!important}}</style></head><body>'+makeHtml(true,true)+'</body></html>';
+}
+$('print').onclick=async()=>{
+ if($('recruitmentApp').hidden)return;
+ const btn=$('print');btn.disabled=true;
+ // Give the browser a dedicated document containing only the exported poster.
+ let target=null;
+ try{
+   target=window.open('','_blank');
+   if(!target){notify('팝업이 차단되어 현재 화면의 인쇄 전용 모드를 사용합니다.');await Promise.race([Promise.allSettled([document.fonts?.ready,...[...$('preview').querySelectorAll('img')].map(img=>img.decode?.())]),new Promise(resolve=>setTimeout(resolve,4000))]);if(!$('recruitmentApp').hidden)window.print();return}
+   const doc=target.document;
+   doc.open();doc.write(makePrintDocument());doc.close();
+   const bg=state.bg==='#000000'?getAsset('background',true):'';
+   const preload=bg?new Promise(resolve=>{const image=new target.Image();image.onload=resolve;image.onerror=resolve;image.src=bg}):Promise.resolve();
+   const loaded=doc.readyState==='complete'?Promise.resolve():new Promise(resolve=>target.addEventListener('load',resolve,{once:true}));
+   await Promise.race([Promise.allSettled([loaded.then(()=>doc.fonts?.ready),preload,...[...doc.images].map(img=>img.decode?.())]),new Promise(resolve=>setTimeout(resolve,6000))]);
+   if(!target.closed&&!$('recruitmentApp').hidden){target.focus();target.print()}
+ }catch(error){if(target&&!target.closed)target.close();notify('인쇄 전용 문서를 열지 못해 현재 화면에서 인쇄합니다.');if(!$('recruitmentApp').hidden)window.print()}
+ finally{btn.disabled=false}
+};$('showCode').onclick=()=>{$('source').hidden=!$('source').hidden;$('showCode').textContent=$('source').hidden?'소스 보기':'소스 닫기';if(!$('source').hidden)$('source').value=makeHtml()};
 ['pc','mobile'].forEach(k=>$(k).onclick=()=>{$('preview').classList.toggle('mobile',k==='mobile');$('pc').setAttribute('aria-pressed',String(k==='pc'));$('mobile').setAttribute('aria-pressed',String(k==='mobile'));render()});
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
 renderFields();
