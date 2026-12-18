@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive,nosnippet,noimageindex">
+<title>테라클 CI 관리 | 채용공고 제작</title>
+<link rel="icon" href="../assets/favicon.svg"><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6f6;color:#17292d;font:14px Pretendard,Arial,'Malgun Gothic',sans-serif;letter-spacing:-.03em}header{position:sticky;top:0;z-index:5;background:white;border-bottom:1px solid #dfe3e3}.header-inner{max-width:1440px;margin:auto;height:68px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;gap:16px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}.brand img{width:112px}.brand span{font-size:17px}.back{color:inherit;text-decoration:none;font-weight:600}main{max-width:1440px;margin:auto;padding:28px 24px 60px}h1{font-size:23px;margin:0 0 8px}h2{font-size:16px;margin:0}p{line-height:1.6;margin:7px 0}.intro{color:#626a6c}.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:22px 0}button,.button{border:1px solid #d6dcdc;background:white;border-radius:6px;padding:10px 14px;color:#17292d;font:600 13px inherit;cursor:pointer;font-family:inherit;font-size:13px;font-weight:600}.primary{background:#17292d;color:white;border-color:#17292d}button:hover{border-color:#17292d}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #74a4aa;outline-offset:2px}.workspace{display:grid;grid-template-columns:minmax(320px,400px) minmax(0,1fr);gap:24px;align-items:start}.panel{background:white;border:1px solid #e1e4e4;border-radius:8px;overflow:hidden}.panelhead{padding:18px 20px;border-bottom:1px solid #e1e4e4;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.fields{padding:0 20px 20px}label{display:block;font-weight:600;margin:12px 0 6px}input,textarea,select{width:100%;border:1px solid #d9dddd;border-radius:5px;padding:10px;font:inherit;color:inherit;background:white}textarea{min-height:88px;resize:vertical;line-height:1.6}input[type=file]{padding:8px}details{border-bottom:1px solid #e5e8e8}summary{padding:15px 0;font-weight:600;cursor:pointer}details>div{padding-bottom:16px}.section-tools{display:flex;gap:6px;margin:8px 0}.section-tools button{padding:5px 10px}.muted{font-size:12px;color:#646c6e}.preview-area{background:#e6e9e9;padding:22px;min-height:400px;display:flex;justify-content:center;overflow:auto}.paper{width:100%;max-width:860px;min-width:0}.paper.mobile{max-width:390px}.switches{display:flex;gap:5px}.switches button[aria-pressed=true]{background:#17292d;color:white;border-color:#17292d}.output{padding:16px 20px;border-top:1px solid #e1e4e4}.output textarea{font:12px/1.5 monospace;height:180px}.status{min-height:20px;color:#315c61;font-size:13px;flex:1}dialog{max-width:600px;width:calc(100% - 30px);border:1px solid #dfe3e3;border-radius:8px;padding:24px;color:inherit}dialog::backdrop{background:#0006}.asset-row{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}.hidden,[hidden]{display:none!important}@media(max-width:850px){main{padding:20px 12px}.workspace{grid-template-columns:1fr}.header-inner{padding:0 12px}.brand span{font-size:13px}.preview-area{padding:10px}.toolbar{gap:6px}.panelhead{padding:14px}.fields{padding:0 14px 14px}}@media print{header,.intro,.toolbar,h1,.editor,.panelhead,.output{display:none!important}body,main,.workspace,.panel,.preview-area{background:white!important;display:block!important;padding:0!important;margin:0!important;border:0!important}.paper{max-width:none!important;width:100%!important}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style>
+</head><body>
+<header><div class="header-inner"><a class="brand" href="../"><img src="../assets/terracle-logo.svg" alt="Terracle"><span>CI Application Creator</span></a><a class="back" href="../">CI 관리 홈</a></div></header>
+<main><h1>채용공고 제작</h1><p class="intro">채용 정보를 입력하고 공고를 미리 확인한 후 HTML로 내보내세요.</p>
+<div class="toolbar"><button id="save">공고 저장</button><button id="load">저장 공고 불러오기</button><button id="new">새 공고</button><button id="json">JSON 내보내기</button><button id="import">JSON 가져오기</button><input hidden type="file" id="importFile" accept=".json,application/json"><span id="status" class="status" role="status" aria-live="polite"></span></div>
+<div class="workspace">
+<section class="panel editor"><div class="panelhead"><h2>공고 정보 편집</h2><span class="muted">Build the NEXT</span></div><div class="fields">
+<details open><summary>기본 정보</summary><div id="baseFields"></div></details>
+<details><summary>브랜드 이미지</summary><div id="assetFields"><p class="muted">잡코리아에 복사할 이미지는 공개 HTTPS 주소를 사용하세요. 로컬 파일은 미리보기 전용입니다.</p></div></details>
+<details open><summary>채용 상세 내용</summary><div id="sections"></div><div class="section-tools"><button id="add">+ 항목 추가</button></div></details>
+<details><summary>출력 디자인</summary><div><label for="layout">본문 레이아웃</label><select id="layout"><option value="stack">한 열 (모바일 권장)</option><option value="split">두 열 (원본 시안형)</option></select><label for="accent">소제목 색상</label><input type="color" id="accent"><label for="bg">배경색</label><input type="color" id="bg"></div></details>
+</div></section>
+<section class="panel"><div class="panelhead"><h2>채용공고 미리보기</h2><div class="switches"><button id="pc" aria-pressed="true">PC</button><button id="mobile" aria-pressed="false">모바일</button></div></div>
+<div class="preview-area"><div id="preview" class="paper"></div></div>
+<div class="output"><div class="toolbar" style="margin:0 0 12px"><button id="copy" class="primary">HTML 코드 복사</button><button id="rich">서식 복사</button><button id="download">HTML 파일 저장</button><button id="print">인쇄 / PDF</button><button id="showCode">소스 보기</button></div><p class="muted">등록 서비스마다 허용되는 태그와 이미지 정책이 다릅니다. 실제 공고 등록 미리보기에서 확인해 주세요. 아직 제공되지 않은 원본 이미지는 제외됩니다.</p><textarea id="source" readonly hidden aria-label="HTML 소스"></textarea></div></section>
+</div></main>
+<dialog id="drafts"><h2>저장 공고 불러오기</h2><p class="muted">이 브라우저에 저장된 공고입니다.</p><div id="draftList"></div><button id="closeDrafts">닫기</button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const key='terracle-recruitment-v1';
+const base=[['name','공고명'],['headline','헤드라인'],['subtitle','메인 소개 문구'],['company','기업소개'],['role','모집 직무'],['roleSub','직무 보조 정보']];
+const assets=[['hero','상단 비주얼'],['logo','흰색 로고'],['symbol','직무 심볼'],['divider','구분선'],['background','본문 배경']];
+const sectionNames=['직무소개','담당업무','자격요건','우대사항','이런 분과 함께하고 싶습니다','공통 질문','채용절차','근무조건','접수기간 및 방법','유의사항'];
+function initial(){return {id:globalThis.crypto?.randomUUID?.()||String(Date.now()),name:'테라클 채용공고',headline:'Build the\nNEXT',subtitle:'다음 성장을 위한 무대가 준비되었습니다.\n테라클이 당신의 트로피가 될 것입니다.',company:'',role:'Global Business\nDevelopment & Sales',roleSub:'',assets:{},sections:sectionNames.map(title=>({title,body:''})),layout:'stack',accent:'#8bc8ca',bg:'#08090b'}}
+let state=initial(), localImages={},dirty=false;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lines=s=>esc(s).replace(/\r?\n/g,'<br>');
+function safeUrl(v){try{const u=new URL(v);return u.protocol==='https:'?u.href:''}catch{return ''}}
+const safeColor=(v,d)=>/^#[0-9a-f]{6}$/i.test(v||'')?v:d;
+function getAsset(id,preview){return preview&&localImages[id]?localImages[id]:safeUrl(state.assets[id])}
+function image(id,preview,style,alt){const src=getAsset(id,preview);return src?'<img src="'+esc(src)+'" alt="'+esc(alt)+'" style="display:block;border:0;height:auto;max-width:100%;'+style+'">':''}
+function makeHtml(preview=false){
+ const accent=safeColor(state.accent,'#8bc8ca'),bg=safeColor(state.bg,'#08090b');
+ const background=getAsset('background',preview);
+ const bodyStyle='background-color:'+bg+';'+(background?'background-image:url(&quot;'+esc(background)+'&quot;);background-position:center top;background-size:100% auto;background-repeat:no-repeat;':'');
+ const title=(text)=>'<div style="font-size:18px;font-weight:bold;line-height:1.45;color:'+accent+';margin:0 0 12px;word-break:keep-all;overflow-wrap:anywhere">'+lines(text)+'</div>';
+ const copy=(text)=>'<div style="font-size:15px;line-height:1.85;color:#f1f2f3;word-break:keep-all;overflow-wrap:anywhere">'+lines(text)+'</div>';
+ const divider=image('divider',preview,'width:100%;margin:18px 0 26px;','')||'<div style="border-top:1px solid '+accent+';margin:18px 0 26px;"></div>';
+ const logo=image('logo',preview,'width:145px;margin-left:auto;','Terracle')||'<div style="text-align:right;color:#fff;font-weight:bold;font-size:21px">Terracle</div>';
+ const role=image('symbol',preview,'width:88px;margin:0 0 16px;','')+'<div style="font-size:24px;line-height:1.2;font-weight:bold;color:white;word-break:keep-all;overflow-wrap:anywhere">'+lines(state.role)+'</div>'+(state.roleSub?'<div style="margin-top:12px">'+copy(state.roleSub)+'</div>':'');
+ const sections=state.sections.filter(s=>s.title&&(preview||s.body.trim())).map(s=>'<div style="margin:0 0 32px;">'+title(s.title)+copy(s.body||(preview?'내용을 입력하세요.':''))+'</div>').join('');
+ const split=state.layout==='split';
+ return '<div style="max-width:860px;width:100%;margin:0 auto;background-color:'+bg+';color:#fff;font-family:Arial,Malgun Gothic,sans-serif;text-align:left;box-sizing:border-box;">'
+ +'<div style="padding:40px 7% 28px;">'+logo+'<div style="font-size:44px;line-height:1.05;letter-spacing:-1px;margin:28px 0 18px;color:white;word-break:keep-all;overflow-wrap:anywhere">'+lines(state.headline)+'</div>'+copy(state.subtitle)+'</div>'
+ +image('hero',preview,'width:100%;','테라클 채용 비주얼')
+ +'<div style="padding:28px 7% 36px;'+bodyStyle+'">'
+ +(state.company.trim()||preview?title('Terracle')+copy(state.company||(preview?'기업소개를 입력하세요.':''))+divider:'')
+ +(split?'<table role="presentation" style="width:100%;table-layout:fixed;border-collapse:collapse;color:white" cellpadding="0" cellspacing="0"><tbody><tr><td style="width:34%;vertical-align:top;padding:0 14px 0 0;">'+role+'</td><td style="vertical-align:top;padding:0;">'+sections+'</td></tr></tbody></table>':role+'<div style="margin:28px 0">'+divider+'</div>'+sections)
+ +'</div></div>';
+}
+function mark(){dirty=true;render()}
+function render(){$('preview').innerHTML=makeHtml(true);$('source').value=makeHtml(false)}
+function field(label,id,value,area,fn){const wrap=document.createElement('div'),l=document.createElement('label'),input=document.createElement(area?'textarea':'input');l.htmlFor=id;l.textContent=label;input.id=id;input.value=value||'';input.addEventListener('input',()=>fn(input.value));wrap.append(l,input);return wrap}
+function renderFields(){
+ $('baseFields').replaceChildren(...base.map(([id,label])=>field(label,'base-'+id,state[id],!['name'].includes(id),v=>{state[id]=v;mark()})));
+ const assetBox=$('assetFields');assetBox.querySelectorAll('.asset-item').forEach(n=>n.remove());
+ assets.forEach(([id,label])=>{const wrap=document.createElement('div');wrap.className='asset-item';const f=field(label+' HTTPS 주소','asset-'+id,state.assets[id],false,v=>{state.assets[id]=v;mark()}); const inp=document.createElement('input');inp.type='file';inp.accept='image/png,image/jpeg,image/webp,image/gif,image/svg+xml';inp.setAttribute('aria-label',label+' 미리보기 파일');inp.onchange=()=>{const file=inp.files[0];if(!file)return;if(file.size>12*1024*1024){notify('미리보기 파일은 12MB 이하로 선택해 주세요.');return}if(localImages[id])URL.revokeObjectURL(localImages[id]);localImages[id]=URL.createObjectURL(file);render();notify('로컬 미리보기 적용. HTML에는 HTTPS 주소만 포함됩니다.')};const clear=document.createElement('button');clear.textContent='미리보기 제거';clear.onclick=()=>{if(localImages[id])URL.revokeObjectURL(localImages[id]);delete localImages[id];inp.value='';render()};const row=document.createElement('div');row.className='asset-row';row.append(inp,clear);wrap.append(f,row);assetBox.append(wrap)});
+ $('sections').replaceChildren(...state.sections.map((s,i)=>{const d=document.createElement('details');d.open=i===0;const sum=document.createElement('summary');sum.textContent=s.title||'새 항목';const content=document.createElement('div');content.append(field('항목 제목','title-'+i,s.title,false,v=>{s.title=v;sum.textContent=v||'새 항목';mark()}),field('내용','body-'+i,s.body,true,v=>{s.body=v;mark()}));const tools=document.createElement('div');tools.className='section-tools';[['위로',-1],['아래로',1],['삭제',0]].forEach(([label,delta])=>{const b=document.createElement('button');b.textContent=label;b.disabled=delta===-1&&i===0||delta===1&&i===state.sections.length-1;b.onclick=()=>{if(delta){[state.sections[i],state.sections[i+delta]]=[state.sections[i+delta],state.sections[i]]}else{if(!confirm('이 항목을 삭제할까요?'))return;state.sections.splice(i,1)}renderFields();mark()};tools.append(b)});content.append(tools);d.append(sum,content);return d}));
+ $('layout').value=state.layout;$('accent').value=state.accent;$('bg').value=state.bg;render()
+}
+function notify(text){$('status').textContent=text}
+function readDrafts(){try{const a=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(a)?a:[]}catch{return []}}
+function clean(raw){if(!raw||typeof raw!=='object'||!Array.isArray(raw.sections))throw Error('잘못된 공고 파일입니다.');const obj=initial();base.forEach(([k])=>{if(typeof raw[k]==='string')obj[k]=raw[k].slice(0,30000)});if(typeof raw.id==='string')obj.id=raw.id.slice(0,200);obj.sections=raw.sections.slice(0,60).filter(x=>x&&typeof x.title==='string'&&typeof x.body==='string').map(x=>({title:x.title.slice(0,500),body:x.body.slice(0,30000)}));assets.forEach(([k])=>obj.assets[k]=safeUrl(raw.assets?.[k]));obj.layout=raw.layout==='split'?'split':'stack';obj.accent=safeColor(raw.accent,obj.accent);obj.bg=safeColor(raw.bg,obj.bg);return obj}
+function switchState(next){Object.values(localImages).forEach(x=>URL.revokeObjectURL(x));localImages={};state=next;dirty=false;renderFields()}
+function allowLeave(){return !dirty||confirm('저장하지 않은 내용이 있습니다. 계속할까요?')}
+$('save').onclick=()=>{try{const a=readDrafts().filter(x=>x.id!==state.id);a.unshift({...state,savedAt:new Date().toISOString()});localStorage.setItem(key,JSON.stringify(a));dirty=false;notify('이 브라우저에 저장했습니다.')}catch{notify('저장에 실패했습니다. JSON으로 내보내 주세요.')}};
+$('load').onclick=()=>{const list=$('draftList');list.replaceChildren();const a=readDrafts();if(!a.length){list.textContent='저장된 공고가 없습니다.'}a.forEach(item=>{const row=document.createElement('div');row.style.cssText='display:flex;gap:8px;padding:12px 0;align-items:center;border-bottom:1px solid #ddd';const name=document.createElement('strong');name.style.flex='1';name.textContent=item.name||'제목 없음';const b=document.createElement('button');b.textContent='열기';b.onclick=()=>{if(allowLeave()){try{switchState(clean(item));$('drafts').close();notify('공고를 불러왔습니다.')}catch(e){notify(e.message)}}};const del=document.createElement('button');del.textContent='삭제';del.onclick=()=>{if(confirm('저장 공고를 삭제할까요?')){try{localStorage.setItem(key,JSON.stringify(readDrafts().filter(x=>x.id!==item.id)));row.remove()}catch{notify('삭제하지 못했습니다.')}}};row.append(name,b,del);list.append(row)});$('drafts').showModal()};
+$('closeDrafts').onclick=()=>$('drafts').close();
+$('new').onclick=()=>{if(allowLeave()){switchState(initial());notify('새 공고를 준비했습니다.')}};
+$('add').onclick=()=>{state.sections.push({title:'새 항목',body:''});renderFields();$('sections').lastElementChild.open=true;mark()};
+['layout','accent','bg'].forEach(k=>$(k).oninput=()=>{state[k]=$(k).value;mark()});
+function download(data,type,ext){const a=document.createElement('a');const url=URL.createObjectURL(new Blob([data],{type}));a.href=url;a.download=(state.name||'terracle-recruitment').replace(/[^\p{L}\p{N} _-]/gu,'_')+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+$('json').onclick=()=>download(JSON.stringify(state,null,2),'application/json','json');
+$('import').onclick=()=>$('importFile').click();
+$('importFile').onchange=async()=>{const f=$('importFile').files[0];$('importFile').value='';if(!f||!allowLeave())return;try{if(f.size>2*1024*1024)throw Error('JSON 파일은 2MB 이하만 지원합니다.');const s=clean(JSON.parse(await f.text()));switchState(s);dirty=true;notify('JSON을 불러왔습니다.')}catch(e){notify(e.message||'JSON 읽기에 실패했습니다.')}};
+function warnLocal(){return Object.keys(localImages).length>0&&Object.keys(localImages).some(k=>!safeUrl(state.assets[k]))}
+$('copy').onclick=async()=>{const html=makeHtml();try{await navigator.clipboard.writeText(html);notify('HTML 코드를 복사했습니다.'+(warnLocal()?' 로컬 이미지는 제외됩니다.':''))}catch{$('source').hidden=false;$('source').value=html;$('source').focus();$('source').select();notify('자동 복사가 제한되었습니다. 선택된 소스를 직접 복사하세요.')}};
+$('rich').onclick=async()=>{try{const html=makeHtml();const plain=new DOMParser().parseFromString(html,'text/html').body.textContent;await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([plain],{type:'text/plain'})})]);notify('서식 복사 완료. 공고 편집기에 붙여넣으세요.'+(warnLocal()?' 로컬 이미지는 제외됩니다.':''))}catch{notify('서식 복사가 지원되지 않습니다. HTML 코드 복사를 이용하세요.')}};
+$('download').onclick=()=>{download('<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>'+esc(state.name)+'</title></head><body style="margin:0">'+makeHtml()+'</body></html>','text/html;charset=utf-8','html');notify('HTML 파일을 내보냈습니다.'+(warnLocal()?' 로컬 이미지는 제외됩니다.':''))};
+$('print').onclick=()=>window.print();$('showCode').onclick=()=>{$('source').hidden=!$('source').hidden;$('showCode').textContent=$('source').hidden?'소스 보기':'소스 닫기';if(!$('source').hidden)$('source').value=makeHtml()};
+['pc','mobile'].forEach(k=>$(k).onclick=()=>{$('preview').classList.toggle('mobile',k==='mobile');$('pc').setAttribute('aria-pressed',String(k==='pc'));$('mobile').setAttribute('aria-pressed',String(k==='mobile'))});
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+renderFields();
+</script></body></html>
