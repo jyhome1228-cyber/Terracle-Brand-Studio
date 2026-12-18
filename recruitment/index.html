@@ -101,11 +101,6 @@ function makeHtml(preview=false,printing=false){
  const copy=(t,size=compact?14:13,flow=false)=>'<div style="font-size:'+size+'px;line-height:'+(compact?1.65:1.72)+';color:'+fg+';'+readable+'">'+(compact&&flow?mobileParagraphs(t).map((p,i)=>'<div style="margin:'+(i?14:0)+'px 0 0;">'+richLines(p)+'</div>').join(''):richLines(t))+'</div>';
  const detailCopy=t=>'<div style="font-size:'+(compact?14:13)+'px;line-height:'+(compact?1.65:1.72)+';color:'+fg+';'+readable+'">'+formattedDetails(t,sub,compact)+'</div>';
  const divider=(full=false)=>{
-   const src=getAsset('divider',preview);
-   if(compact&&src===brandAssetBase+'divider.png'){
-     const asset=brandAssetBase+(dark?'divider-group106.png':'divider-group106-black.png');
-     return '<img src="'+esc(asset)+'" alt="" width="278" height="34" style="display:block;width:100%;height:auto;max-width:100%;border:0;margin:'+(full?'20px 0 20px':'14px 0 24px')+';">';
-   }
    return themedImage('divider','width:100%;margin:'+(full?'20px 0 20px':'14px 0 24px')+';','')||'<div style="border-top:1px solid '+accent+';margin:24px 0;"></div>';
  };
  const logo=themedImage('logo','width:'+(compact?125:173)+'px;margin-left:auto;','Terracle')||'<div style="text-align:right;color:'+fg+';font-weight:bold;font-size:21px">Terracle</div>';
