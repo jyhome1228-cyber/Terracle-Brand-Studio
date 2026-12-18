@@ -49,6 +49,37 @@ function normalizeColors(s){s.bg=fixedColor(s.bg,'#000000');s.accent=fixedColor(
 function stripMarkup(s){return String(s??'').replace(/\*\*/g,'')}
 function richLines(s){return stripMarkup(s).split(/\r?\n/).map(line=>{const safe=esc(line);const trimmed=line.trim();if(['맞는 분','맞지 않을 수 있는 분','입사 후 3개월은 서로의 적합성을 검증하는 기간입니다.','서류 접수 시 아래 질문에 답해 주세요. (자유양식)','제출서류'].includes(trimmed))return '<strong style="font-weight:700">'+safe+'</strong>';return safe.replace(/^((?:근무지|근무시간|급여조건|고용형태|접수기간|접수방법|지원 이메일)\s*:)/,'<strong style="font-weight:700">$1</strong>')}).join('<br>')}
 function renderPalette(){normalizeColors(state);for(const key of ['accent','bg']){const target=$(key);target.replaceChildren(...CI_PALETTE.map(([hex,name])=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-pressed',String(state[key]===hex));b.disabled=key==='accent'&&!compatible(hex,state.bg);b.setAttribute('aria-label',name+' '+hex.toUpperCase());if(b.disabled)b.title='현재 배경과 대비가 낮습니다.';const sw=document.createElement('span');sw.className='swatch';sw.style.background=hex;const t=document.createElement('span');t.textContent=name;const v=document.createElement('span');v.className='hex';v.textContent=hex.toUpperCase();b.append(sw,t,v);b.onclick=()=>{state[key]=hex;normalizeColors(state);renderPalette();mark()};return b}))}}
+// Treat source line endings as layout hints rather than hard wrapping in compact output.
+function mobileParagraphs(value){
+ return stripMarkup(value).replace(/\r\n?/g,'\n').trim().split(/\n[ \t]*\n+/).filter(p=>p.trim()).map(p=>p.split('\n').map(s=>s.trim()).filter(Boolean).join(' '));
+}
+function mobileDetails(value,sub){
+ const output=[], rows=stripMarkup(value).replace(/\r\n?/g,'\n').split('\n');
+ let prose=[],item=null,gap=false;
+ const standalone=new Set(['맞는 분','맞지 않을 수 있는 분','입사 후 3개월은 서로의 적합성을 검증하는 기간입니다.','서류 접수 시 아래 질문에 답해 주세요. (자유양식)','제출서류']);
+ const flushProse=()=>{if(prose.length){output.push({type:'p',text:prose.join(' '),gap});prose=[];gap=false}};
+ const flushItem=()=>{if(item){output.push(item);item=null;gap=false}};
+ for(const raw of rows){
+   const line=raw.trim();
+   if(!line){flushItem();flushProse();gap=true;continue}
+   const match=raw.match(/^(\s*)(•|\d+\.|-)\s+(.+)$/);
+   if(match){flushItem();flushProse();item={type:'item',mark:match[2],text:match[3].trim(),nested:match[1].length>=2||match[2]==='-',notes:[],gap};continue}
+   if(item&&/^\s{2,}/.test(raw)){item.notes.push(line);continue}
+   flushItem();
+   if(standalone.has(line)){flushProse();output.push({type:'label',text:line,gap});gap=false;continue}
+   prose.push(line);
+ }
+ flushItem();flushProse();
+ return output.map((b,i)=>{
+   const spacing=b.gap&&i?10:0;
+   if(b.type==='item'){
+     const note=b.notes.length?'<div style="margin-top:4px;color:'+sub+';line-height:1.65">'+richLines(b.notes.join(' '))+'</div>':'';
+     const width=b.mark.length>1?21:13;
+     return '<div style="margin:'+spacing+'px 0 5px '+(b.nested?18:0)+'px"><table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;table-layout:fixed;font:inherit;color:inherit;background:transparent"><tbody><tr><td style="width:'+width+'px;vertical-align:top;padding:0;text-align:left;background:transparent">'+esc(b.mark)+'</td><td style="vertical-align:top;padding:0;word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:pretty">'+richLines(b.text)+note+'</td></tr></tbody></table></div>';
+   }
+   return '<div style="margin:'+spacing+'px 0 '+(b.type==='label'?6:8)+'px;word-break:keep-all;overflow-wrap:anywhere;line-break:strict;text-wrap:pretty">'+richLines(b.text)+'</div>';
+ }).join('');
+}
 function makeHtml(preview=false){
  const {accent,bg}=normalizeColors(state),dark=bg==='#000000',fg=dark?'#f1f2f3':'#111111',sub=dark?'#c4c4c4':'#333333';
  const compact=state.layout==='stack'||(preview&&$('preview').classList.contains('mobile'));
@@ -56,19 +87,21 @@ function makeHtml(preview=false){
  const themedImage=(id,style,alt)=>{let src=getAsset(id,preview);if(!dark&&src===brandAssetBase+idToFile[id])src=brandAssetBase+idToFile[id].replace('.png','-black.png');return src?'<img src="'+esc(src)+'" alt="'+esc(alt)+'" style="display:block;border:0;height:auto;max-width:100%;'+style+'">':''};
  const idToFile={logo:'logo.png',companyLogo:'company-logo.png',divider:'divider.png'};
  const bodyStyle='background-color:'+bg+';'+(background?'background-image:url(&quot;'+esc(background)+'&quot;);background-position:center top;background-size:100% 100%;background-repeat:no-repeat;':'');
- const title=t=>'<div style="font-size:'+(compact?19:18)+'px;font-weight:700;line-height:1.45;color:'+accent+';margin:0 0 18px;word-break:keep-all;overflow-wrap:anywhere">'+lines(t)+'</div>';
- const copy=(t,size=compact?14:13)=>'<div style="font-size:'+size+'px;line-height:1.72;color:'+fg+';word-break:keep-all;overflow-wrap:anywhere">'+richLines(t)+'</div>';
- const detailCopy=t=>'<div style="font-size:'+(compact?14:13)+'px;line-height:1.72;color:'+fg+';word-break:keep-all;overflow-wrap:anywhere">'+String(t||'').split(/\r?\n/).map(line=>{const match=line.match(/^(\s*)(•|\d+\.|-)\s+(.*)$/);if(match)return '<div style="padding-left:14px;text-indent:-14px;margin:2px 0">'+esc(match[2])+' '+richLines(match[3])+'</div>';if(!line.trim())return '<div style="height:10px;font-size:1px">&nbsp;</div>';return '<div'+(line.startsWith('   ')?' style="padding-left:14px;color:'+sub+'"':'')+'>'+richLines(line.trim())+'</div>'}).join('')+'</div>';
+ const title=t=>'<div style="font-size:'+(compact?19:18)+'px;font-weight:700;line-height:1.45;color:'+accent+';margin:0 0 '+(compact?13:18)+'px;word-break:keep-all;overflow-wrap:anywhere">'+lines(t)+'</div>';
+ const readable='word-break:keep-all;overflow-wrap:anywhere;line-break:strict;'+(compact?'text-wrap:pretty;':'');
+ const copy=(t,size=compact?14:13,flow=false)=>'<div style="font-size:'+size+'px;line-height:'+(compact?1.65:1.72)+';color:'+fg+';'+readable+'">'+(compact&&flow?mobileParagraphs(t).map((p,i)=>'<div style="margin:'+(i?14:0)+'px 0 0;">'+richLines(p)+'</div>').join(''):richLines(t))+'</div>';
+ const desktopDetails=t=>'<div style="font-size:'+(compact?14:13)+'px;line-height:1.72;color:'+fg+';word-break:keep-all;overflow-wrap:anywhere">'+String(t||'').split(/\r?\n/).map(line=>{const match=line.match(/^(\s*)(•|\d+\.|-)\s+(.*)$/);if(match)return '<div style="padding-left:14px;text-indent:-14px;margin:2px 0">'+esc(match[2])+' '+richLines(match[3])+'</div>';if(!line.trim())return '<div style="height:10px;font-size:1px">&nbsp;</div>';return '<div'+(line.startsWith('   ')?' style="padding-left:14px;color:'+sub+'"':'')+'>'+richLines(line.trim())+'</div>'}).join('')+'</div>';
+ const detailCopy=t=>compact?'<div style="font-size:14px;line-height:1.65;color:'+fg+';'+readable+'">'+mobileDetails(t,sub)+'</div>':desktopDetails(t);
  const divider=(full=false)=>themedImage('divider','width:100%;margin:'+(full?'20px 0 20px':'14px 0 24px')+';','')||'<div style="border-top:1px solid '+accent+';margin:24px 0;"></div>';
  const logo=themedImage('logo','width:'+(compact?125:173)+'px;margin-left:auto;','Terracle')||'<div style="text-align:right;color:'+fg+';font-weight:bold;font-size:21px">Terracle</div>';
  const companyLogo=themedImage('companyLogo','width:150px;margin:0 0 24px;','Terracle')||title('Terracle');
  const role=image('symbol',preview,'width:90px;margin:0 0 26px;','')+'<div style="font-size:'+(compact?26:25)+'px;line-height:1.08;letter-spacing:-1px;font-weight:bold;color:'+fg+';word-break:keep-all;overflow-wrap:anywhere">'+lines(state.role)+'</div>'+(state.roleSub?'<div style="margin-top:18px">'+copy(state.roleSub,compact?14:13)+'</div>':'');
- const sections=state.sections.filter(s=>s.title&&(preview||s.body.trim())).map(s=>(['이런 분과 함께하고 싶습니다','채용절차'].includes(s.title)?divider():'')+'<div style="margin:0 0 '+(compact?34:36)+'px;">'+title(s.title)+detailCopy(s.body||(preview?'내용을 입력하세요.':''))+'</div>').join('');
+ const sections=state.sections.filter(s=>s.title&&(preview||s.body.trim())).map(s=>(['이런 분과 함께하고 싶습니다','채용절차'].includes(s.title)?divider():'')+'<div style="margin:0 0 '+(compact?32:36)+'px;">'+title(s.title)+detailCopy(s.body||(preview?'내용을 입력하세요.':''))+'</div>').join('');
  const headline='<div style="font-size:'+(compact?68:64)+'px;line-height:1.06;letter-spacing:-2px;color:'+fg+';font-weight:400;word-break:keep-all;overflow-wrap:anywhere">'+String(state.headline||'').split(/\r?\n/).map((x,i)=>'<span style="color:'+(i?sub:fg)+'">'+esc(x)+'</span>').join('<br>')+'</div>';
  const heroStyle=hero&&dark?'background-image:url(&quot;'+esc(hero)+'&quot;);background-position:right bottom;background-size:'+(compact?'100%':'75%')+' auto;background-repeat:no-repeat;':'';
- const top=compact?'<div style="padding:34px 8% 0;">'+logo+'<div style="margin-top:34px">'+headline+'</div><div style="margin-top:24px">'+copy(state.subtitle,16)+'</div></div>'+image('hero',preview,'width:100%;','테라클 채용 비주얼'):'<div style="'+(dark?'min-height:605px;':'')+'padding:100px 8% '+(dark?'0':'28px')+';box-sizing:border-box;'+heroStyle+'"><table role="presentation" style="width:100%;table-layout:fixed;border-collapse:collapse;" cellpadding="0" cellspacing="0"><tbody><tr><td style="width:69%;vertical-align:top">'+headline+'</td><td style="vertical-align:top;padding-top:3px">'+logo+'</td></tr></tbody></table><div style="margin-top:24px">'+copy(state.subtitle,19)+'</div></div>'+(!dark?image('hero',preview,'width:100%;','테라클 채용 비주얼'):'');
+ const top=compact?'<div style="padding:34px 7% 0;">'+logo+'<div style="margin-top:34px">'+headline+'</div><div style="margin-top:24px">'+copy(state.subtitle,16)+'</div></div>'+image('hero',preview,'width:100%;','테라클 채용 비주얼'):'<div style="'+(dark?'min-height:605px;':'')+'padding:100px 8% '+(dark?'0':'28px')+';box-sizing:border-box;'+heroStyle+'"><table role="presentation" style="width:100%;table-layout:fixed;border-collapse:collapse;" cellpadding="0" cellspacing="0"><tbody><tr><td style="width:69%;vertical-align:top">'+headline+'</td><td style="vertical-align:top;padding-top:3px">'+logo+'</td></tr></tbody></table><div style="margin-top:24px">'+copy(state.subtitle,19)+'</div></div>'+(!dark?image('hero',preview,'width:100%;','테라클 채용 비주얼'):'');
  return '<div style="max-width:794px;width:100%;margin:0 auto;background-color:'+bg+';color:'+fg+';font-family:Pretendard,Arial,Malgun Gothic,sans-serif;text-align:left;box-sizing:border-box;">'
- +top+'<div style="padding:28px 8% 80px;'+bodyStyle+'">'+(state.company.trim()||preview?companyLogo+'<div style="margin-bottom:38px">'+copy(state.company||(preview?'기업소개를 입력하세요.':'') ,compact?14:13)+'</div>'+divider(true):'')
+ +top+'<div style="padding:28px '+(compact?'7%':'8%')+' 80px;'+bodyStyle+'">'+(state.company.trim()||preview?companyLogo+'<div style="margin-bottom:38px">'+copy(state.company||(preview?'기업소개를 입력하세요.':'') ,compact?14:13,true)+'</div>'+divider(true):'')
  +(compact?role+'<div style="margin:24px 0">'+divider()+'</div>'+sections:'<table role="presentation" style="width:100%;table-layout:fixed;border-collapse:collapse;color:'+fg+'" cellpadding="0" cellspacing="0"><tbody><tr><td style="width:46.5%;vertical-align:top;padding:10px 24px 0 0;">'+role+'</td><td style="vertical-align:top;padding:0;">'+sections+'</td></tr></tbody></table>')
  +'</div></div>';
 }
