@@ -98,9 +98,9 @@ function makeHtml(preview=false){
  const divider=(full=false)=>{
    const src=getAsset('divider',preview);
    if(compact&&src===brandAssetBase+'divider.png'){
-     const star=brandAssetBase+(dark?'divider-star.png':'divider-star-black.png');
-     const line=dark?'#8fd0d4':'#111111',start=dark?'#222222':'#a0a0a0';
-     return '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;table-layout:fixed;margin:'+(full?'20px 0 20px':'14px 0 24px')+';background:transparent"><tbody><tr><td style="vertical-align:middle;padding:0;background:transparent"><div style="height:1px;line-height:1px;font-size:1px;background-color:'+line+';background-image:linear-gradient(to right,'+start+','+line+');">&nbsp;</div></td><td width="26" style="width:26px;vertical-align:middle;padding:0;background:transparent"><img src="'+esc(star)+'" alt="" width="26" height="26" style="display:block;width:26px;height:26px;max-width:none;border:0"></td></tr></tbody></table>';
+     const star=brandAssetBase+(dark?'divider-star-connected.png':'divider-star-black-connected.png');
+     const line=dark?'#8fd0d4':'#000000',start=dark?'#222222':'#a0a0a0';
+     return '<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="width:100%;border-collapse:collapse;table-layout:fixed;margin:'+(full?'20px 0 20px':'14px 0 24px')+';background:transparent"><tbody><tr><td style="vertical-align:middle;padding:0;background:transparent"><div style="height:1px;line-height:1px;font-size:1px;background-color:'+line+';background-image:linear-gradient(to right,'+start+','+line+');">&nbsp;</div></td><td width="25" style="width:25px;vertical-align:middle;padding:0;background:transparent"><img src="'+esc(star)+'" alt="" width="26" height="26" style="display:block;width:26px;height:26px;max-width:none;margin-left:-1px;border:0"></td></tr></tbody></table>';
    }
    return themedImage('divider','width:100%;margin:'+(full?'20px 0 20px':'14px 0 24px')+';','')||'<div style="border-top:1px solid '+accent+';margin:24px 0;"></div>';
  };
