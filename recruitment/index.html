@@ -224,7 +224,7 @@ async function exportVisual(format){
  const name=state.name,width=$('preview').classList.contains('mobile')?390:794,color=state.bg;
  const background=color==='#000000'?getAsset('background',true):'';
  const stage=document.createElement('div');stage.className='recruitment-export-stage';stage.setAttribute('aria-hidden','true');
- stage.style.cssText='position:fixed;left:0;top:0;z-index:-2147483647;pointer-events:none;width:'+width+'px;max-width:none;margin:0;padding:0;overflow:visible;background:'+color+';';
+ stage.style.cssText='position:fixed;left:0;top:0;z-index:-2147483647;visibility:hidden;opacity:0;pointer-events:none;width:'+width+'px;max-width:none;margin:0;padding:0;overflow:visible;background:'+color+';';
  let canvas=null;
  try{
    exportMessage(format==='pdf'?'한 페이지 PDF 생성 중…':'고화질 JPG 생성 중…');
@@ -243,7 +243,7 @@ async function exportVisual(format){
    let jpeg=null,lastError;
    for(const ratio of [scale,scale*0.7]){
      try{
-       canvas=await render(poster,{scale:ratio,width,height,windowWidth:width,windowHeight:height,scrollX:0,scrollY:0,useCORS:true,allowTaint:false,backgroundColor:color,logging:false,imageTimeout:15000,removeContainer:true});
+       canvas=await render(poster,{scale:ratio,width,height,windowWidth:width,windowHeight:height,scrollX:0,scrollY:0,useCORS:true,allowTaint:false,backgroundColor:color,logging:false,imageTimeout:15000,removeContainer:true,onclone:(doc,element)=>{const copy=element?.closest('.recruitment-export-stage')||doc.querySelector('.recruitment-export-stage');if(!copy)throw Error('출력용 공고를 준비하지 못했습니다.');copy.style.visibility='visible';copy.style.opacity='1';copy.style.zIndex='auto'}});
        if(!canvas.width||!canvas.height)throw Error('출력 크기를 확인할 수 없습니다.');
        jpeg=await canvasJpeg(canvas);break;
      }catch(error){lastError=error;if(canvas){canvas.width=0;canvas.height=0;canvas=null}}
